@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Who's That Pokémon? — Pokédex Quiz</title>
+    <meta name="description" content="Play Who's That Pokémon? — guess 898 Pokémon from their silhouettes, unlock hints, build your streak, and fill your Pokédex. Free online quiz." />
+    <meta name="keywords" content="pokemon guessing game, who's that pokemon, pokemon quiz, pokemon silhouette game, pokedex, pokemon trivia" />
+    <meta name="theme-color" content="#0d1426" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Who's That Pokémon? — Pokédex Quiz" />
+    <meta property="og:description" content="Guess the Pokémon from its silhouette, unlock hints, and catch all 898 Pokémon. Play free in your browser." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23ef476f' stroke='%230b1020' stroke-width='2'/%3E%3Cpath d='M2 16h28a14 14 0 0 0-28 0z' fill='%23f8f9fc'/%3E%3Cpath d='M2 16h28' stroke='%230b1020' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23f8f9fc' stroke='%230b1020' stroke-width='2'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="backdrop" aria-hidden="true"></div>
+
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="pokeball" aria-hidden="true"><span></span></div>
+          <div>
+            <p class="eyebrow">Pokédex Quiz</p>
+            <h1>Who's That <span>Pokémon?</span></h1>
+          </div>
+        </div>
+        <div class="stats" aria-label="Scoreboard">
+          <div class="stat"><span>Score</span><strong id="score">0</strong></div>
+          <div class="stat"><span>Streak</span><strong id="streak">0</strong></div>
+          <div class="stat"><span>Best streak</span><strong id="best">0</strong></div>
+        </div>
+      </header>
+
+      <main>
+        <section class="controls card" aria-label="Game settings">
+          <label class="field">
+            <span>Region</span>
+            <select id="gen-select">
+              <option value="all">All regions (I–VIII)</option>
+              <option value="1">Kanto · Gen I</option>
+              <option value="2">Johto · Gen II</option>
+              <option value="3">Hoenn · Gen III</option>
+              <option value="4">Sinnoh · Gen IV</option>
+              <option value="5">Unova · Gen V</option>
+              <option value="6">Kalos · Gen VI</option>
+              <option value="7">Alola · Gen VII</option>
+              <option value="8">Galar · Gen VIII</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Difficulty</span>
+            <select id="difficulty-select">
+              <option value="easy">Easy · 2 starter hints</option>
+              <option value="normal" selected>Normal · 1 starter hint</option>
+              <option value="hard">Hard · no hints</option>
+            </select>
+          </label>
+          <button id="new-round" class="btn btn-ghost" type="button" title="Skip current round and load a new Pokémon">
+            ↻ New Pokémon
+          </button>
+        </section>
+
+        <section class="game card" aria-label="Guessing game">
+          <div class="game-head">
+            <span id="round-label" class="pill">#??? · ???????</span>
+            <span id="caught-progress" class="muted">Caught 0 / 898</span>
+          </div>
+
+          <div class="stage" id="stage">
+            <div class="stage-grid" aria-hidden="true"></div>
+            <div class="spotlight" aria-hidden="true"></div>
+            <img id="artwork" class="artwork silhouette" alt="Mystery Pokémon silhouette" />
+            <div id="art-fallback" class="art-fallback" hidden aria-hidden="true">?</div>
+            <div class="reveal-banner" id="reveal-banner" hidden>
+              <p class="reveal-kicker">It's</p>
+              <h2 id="reveal-name"></h2>
+              <div id="reveal-tags" class="tags"></div>
+            </div>
+          </div>
+
+          <div class="hints" id="hints" aria-label="Clues"></div>
+          <div class="hint-actions">
+            <button id="hint-btn" class="btn btn-subtle" type="button">💡 Get a hint <span id="hint-cost"></span></button>
+            <button id="reveal-btn" class="btn btn-subtle" type="button">👀 Reveal / Skip</button>
+          </div>
+
+          <div id="guess-form" class="guess-form">
+            <input
+              id="guess-input"
+              type="text"
+              placeholder="Type the Pokémon's name..."
+              aria-label="Your guess"
+              spellcheck="false"
+              autocapitalize="off"
+            />
+            <button id="guess-btn" type="button" class="btn btn-primary">Guess</button>
+          </div>
+
+          <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+          <div id="next-row" class="next-row" hidden>
+            <button id="next-btn" class="btn btn-primary btn-lg" type="button">Next Pokémon →</button>
+          </div>
+        </section>
+
+        <section class="collection card" aria-label="Pokédex collection">
+          <div class="collection-head">
+            <div>
+              <h2>Your Pokédex</h2>
+              <p class="muted">Every Pokémon you guess correctly is caught here.</p>
+            </div>
+            <div class="collection-actions">
+              <input id="search-caught" type="search" placeholder="Search caught..." aria-label="Search caught Pokémon" />
+              <button id="reset-btn" class="btn btn-ghost btn-sm" type="button">Reset progress</button>
+            </div>
+          </div>
+          <div id="caught-grid" class="caught-grid"></div>
+          <p id="collection-empty" class="empty">No Pokémon caught yet — make your first guess!</p>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <p>Shortcuts: <kbd>Enter</kbd> guess · <kbd>H</kbd> hint · <kbd>R</kbd> reveal · <kbd>N</kbd> next</p>
+        <p class="muted">Fan-made quiz · Pokémon names &amp; artwork belong to their respective owners.</p>
+      </footer>
+    </div>
+
+    <script src="data/pokemon.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://aryancodes352.github.io/whos-that-pokemon/sitemap.xml
