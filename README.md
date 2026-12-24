@@ -1,5 +1,7 @@
 # Who's That Pokémon?
 
+**Play live:** https://aryancodes352.github.io/whos-that-pokemon/
+
 A self-contained, offline-capable silhouette guessing game built with plain HTML, CSS, and JavaScript.
 
 ## Play
